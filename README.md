@@ -13,6 +13,10 @@ against the original **FastReg** baseline:
 Each backend produces the **same** `easting,northing` CSV that the snow-pole
 pipeline consumes unchanged, so they can be compared 1:1 on speed and accuracy.
 
+> **Paper (FastReg vs FAST-LIO2 vs Faster-LIO):** code, data and a paper-to-file map for *LiDAR–Inertial Odometry for
+> Snow-Pole-Based Vehicle Localization Under GNSS-Limited Nordic Winter Conditions* are in
+> [`odometry_benchmark/README.md`, section 1](odometry_benchmark/README.md#1-paper-results-and-where-they-come-from).
+
 > **Extended benchmark:** [`odometry_benchmark/`](odometry_benchmark/README.md) compares sixteen odometry methods
 > (KISS-ICP, MAD-ICP, GenZ-ICP, RKO-LIO, FAST-LIO2, Faster-LIO, Super-LIO, GLIM, FastReg, PIN-SLAM, DeepPointMap,
 > BUFFER-X, UGP, CLID-SLAM, Hi-LOAM, Splat-LOAM) in this pipeline with the YOLOv5 signal and a YOLO11n Combination 4

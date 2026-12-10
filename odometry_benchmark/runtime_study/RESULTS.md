@@ -39,3 +39,33 @@ Sources
   timer tags both rows "FastReg").
 - Earlier KISS-ICP figure (54.0 ms, `outputs/kiss_icp/timing.json`) was single-threaded, pinned to one core, with
   GenZ-ICP and MAD-ICP running at the same time; superseded by this measurement.
+
+# Per-stage runtime, YOLO11n Combination 4 detector (run 2026-11-06, idle laptop) - used in the paper
+
+`timed_GNSS_percentage_comb4.py` = `timed_GNSS_percentage.py` with (1) the YOLOv5 model replaced by
+`models/yolo11n_comb4_final.pt` on the Combination 4 image exactly as `scripts/03_cache_detections.py --input comb4`
+(near-IR, signal, reflectivity >> 8, BGR, 16-row grey padding, imgsz 1024, conf 0.6, iou 0.7, max_det 300), and
+(2) `cv2.waitKey(1)` removed (diff the two files). `waitKey` only polls the unused OpenCV display window; with
+ultralytics loaded it crashed the interpreter in all three first attempts ("PyEval_RestoreThread: ... GIL is
+released"; logs in `out/comb4_attempt1_crashed/`), and it costs ~15.6 ms per call on this machine, called once per pole
+correction: ~2.6 ms of the 13.3-16.3 ms vehicle geolocation of the YOLOv5 runs above. Driver:
+`run_runtime_study_comb4.sh`; stage files `out/stage_comb4_<method>.json`.
+
+ms per frame inside the surveyed pole section (2,161-2,173 frames); GNSS 0 %.
+
+| Stage (ms/frame) | FastReg | FAST-LIO2 | Faster-LIO |
+|---|---|---|---|
+| LiDAR odometry | 254.0 (GPU) | 13.5 (CPU) | 19.4 (CPU) |
+| Pole geolocation | 20.8 | 20.0 | 19.7 |
+| Vehicle geolocation | 11.6 | 11.8 | 11.6 |
+| Total | 286.5 | 45.3 | 50.7 |
+| Odometry share | 88.7 % | 29.9 % | 38.2 % |
+| Speed-up of total vs FastReg | 1.0x | 6.3x | 5.7x |
+| Real-time factor (100 ms / total) | 0.35 | 2.2 | 2.0 |
+
+- Odometry: own timers (FastReg `outputs/fastreg/timing.json` 254.03; FAST-LIO2 `outputs/fastlio2/timing.json`
+  10.65 + 2.89 preprocessing; Faster-LIO `outputs/fasterlio/run.log` 13.06 + 6.31 preprocessing).
+- YOLO11n inference alone (original timer): median 9.90 / 9.58 / 9.95 ms, mean 12.52 / 12.02 / 12.72 ms.
+- Over all 5,420 frames instead: pole 8.36 / 7.99 / 7.87 ms, vehicle 4.66 / 4.69 / 4.63 ms.
+- Validity: the runs reproduce `results/snowpole_all_methods_comb4.csv` at 0 % GNSS exactly (11.26 / 10.03 / 8.63 m;
+  `fasterlio_integration/output/timing_comparison.csv` rows 3-5).

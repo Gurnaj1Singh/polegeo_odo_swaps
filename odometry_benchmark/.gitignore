@@ -1,6 +1,6 @@
 # Regenerated or downloaded locally; not part of the published benchmark (see README "What is not included").
 bag_full/
-data/
+/data/
 cache/scans/
 cache/scans_intensity/
 cache/kitti_bins/

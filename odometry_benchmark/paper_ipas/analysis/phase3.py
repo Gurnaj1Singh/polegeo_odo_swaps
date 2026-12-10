@@ -60,7 +60,7 @@ def score_rows(rows, det, ref_e, ref_n, poles, bounds):
 
 def drift_rows(rows):
     P.METHODS = [(label, key, "", use) for label, key, use, _ in rows]
-    df, _ = P.drift_analysis()
+    df, _ = P.drift_analysis(out="drift_imu_variants.csv")  # keep data/drift.csv = the three backends
     return df.rename(columns={"method": "label"}).drop(columns=["modality"])
 
 

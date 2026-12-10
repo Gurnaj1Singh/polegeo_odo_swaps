@@ -91,7 +91,7 @@ def run_diag(csv, pct, det, ref_e, ref_n, poles, bounds, seed=0):
     return np.array(frame), np.array(err), pd.DataFrame(snaps)
 
 
-def drift_analysis():
+def drift_analysis(out="drift.csv"):
     """Uncorrected drift vs distance, plus the two quantities dead reckoning consumes: heading and step length."""
     rows, curves = [], {}
     for label, key, _, mod in METHODS:
@@ -123,7 +123,7 @@ def drift_analysis():
         rows.append(r)
         curves[label] = (trav, e, trav[k:][mv], np.abs(dh[mv]))
     df = pd.DataFrame(rows).round(3)
-    df.to_csv(DATA / "drift.csv", index=False)
+    df.to_csv(DATA / out, index=False)
     return df, curves
 
 
@@ -219,7 +219,20 @@ def figures(curves, dense):
     fig.tight_layout(pad=0.3)
     fig.savefig(FIGS / "fig_drift.pdf"); fig.savefig(FIGS / "fig_drift.png", dpi=200)
 
-    # Fig. 3: median localization error vs GNSS availability, band = min-max over seeds
+    fig_gnss(dense)
+
+
+def fig_gnss(dense):
+    """Fig. 3: median localization error vs GNSS update probability, band = min-max over seeds. Can be redrawn alone
+    from data/gnss_dense.csv:  python paper_ipas/analysis/phase2.py --fig-gnss"""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    plt.rcParams.update({"font.family": "serif", "font.size": 8, "axes.linewidth": 0.6, "axes.edgecolor": "#52514e",
+                         "xtick.color": "#52514e", "ytick.color": "#52514e", "axes.labelcolor": "#0b0b0b",
+                         "legend.frameon": False, "axes.spines.top": False, "axes.spines.right": False,
+                         "pdf.fonttype": 42})
+    grid = dict(color="#e4e3df", lw=0.5)
     fig, ax = plt.subplots(figsize=(3.45, 2.3))
     for label, *_ in METHODS:
         st = STYLE[label]
@@ -230,12 +243,12 @@ def figures(curves, dense):
         ax.plot(x, s0.to_numpy(), color=st["color"], ls=st["ls"], marker=st["marker"], ms=4, lw=1.2,
                 mec="white", mew=0.6, label=label)
     ax.set_yscale("log")
-    ax.set_xlabel("GNSS availability (% of frames)")
-    ax.set_ylabel("Median position error (m)")
+    ax.set_xlabel("GNSS update probability (%)")
+    ax.set_ylabel("Median localization error (m)")
     ax.grid(**grid, which="both"); ax.set_axisbelow(True)
     ax.legend(loc="upper right", fontsize=7)
     fig.tight_layout(pad=0.3)
-    fig.savefig(FIGS / "fig_gnss.pdf"); fig.savefig(FIGS / "fig_gnss.png", dpi=200)
+    fig.savefig(FIGS / "fig_gnss.pdf"); fig.savefig(FIGS / "fig_gnss.png", dpi=600)
 
 
 def gnss_equivalence(dense):
@@ -278,4 +291,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--fig-gnss" in sys.argv:  # redraw Fig. 3 only, from the saved sweep (does not rewrite any data file)
+        fig_gnss(pd.read_csv(DATA / "gnss_dense.csv"))
+    else:
+        main()

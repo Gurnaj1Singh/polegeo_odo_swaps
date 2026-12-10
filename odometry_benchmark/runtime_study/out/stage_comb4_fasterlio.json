@@ -1,0 +1,14 @@
+{
+  "pole": 42.64283750006871,
+  "loop": 67.71172229983495,
+  "frames_in_section": 2162,
+  "boxes": 2752,
+  "n_frames": 5420,
+  "odom_csv": "D:/Odometry/odometry_benchmark/outputs/csv/incremental_navigation_results_fasterlio.csv",
+  "gnss_percentage": 0.0,
+  "vehicle": 25.068884799766238,
+  "pole_ms_per_frame_all": 7.867682195584632,
+  "vehicle_ms_per_frame_all": 4.625255498111852,
+  "pole_ms_per_frame_section": 19.72379162815389,
+  "vehicle_ms_per_frame_section": 11.595228862056539
+}
